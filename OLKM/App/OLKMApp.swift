@@ -33,6 +33,14 @@ struct RootView: View {
                 await session.boot()
             }
         }
+        .onOpenURL { url in
+            guard url.scheme?.lowercased() == "olkm-app" else { return }
+            Task {
+                if let bundle = await QuickLoginService.shared.complete(url: url) {
+                    session.apply(tokens: bundle)
+                }
+            }
+        }
     }
 }
 

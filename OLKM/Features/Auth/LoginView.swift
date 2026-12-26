@@ -31,6 +31,7 @@ struct AuthFlowView: View {
 
 struct LoginView: View {
     @EnvironmentObject var session: AppSession
+    @ObservedObject private var quickLogin = QuickLoginService.shared
     @Binding var path: [AuthRoute]
 
     @State private var identifier = ""
@@ -85,6 +86,42 @@ struct LoginView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle(enabled: canSubmit))
                 .disabled(!canSubmit)
+
+                if quickLogin.working {
+                    HStack(spacing: 8) {
+                        ProgressView().tint(Theme.primary)
+                        Text("已打开浏览器，完成授权后会自动返回")
+                            .font(.system(size: 12))
+                            .foregroundColor(Theme.textDim)
+                    }
+                }
+
+                if let quickError = quickLogin.errorText {
+                    ErrorBanner(text: quickError)
+                }
+
+                HStack(spacing: 10) {
+                    Rectangle().fill(Theme.border).frame(height: 1)
+                    Text("或")
+                        .font(.system(size: 12))
+                        .foregroundColor(Theme.textDim)
+                    Rectangle().fill(Theme.border).frame(height: 1)
+                }
+
+                Button {
+                    quickLogin.start()
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "safari")
+                        Text("使用浏览器快速登录")
+                    }
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(quickLogin.working)
+
+                Text("用系统默认浏览器确认授权，自动返回并登录，权限覆盖账号全部功能")
+                    .font(.system(size: 12))
+                    .foregroundColor(Theme.textDim)
 
                 VStack(alignment: .leading, spacing: 12) {
                     Button {
