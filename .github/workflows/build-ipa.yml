@@ -16,8 +16,17 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install XcodeGen (prebuilt)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp/xgdist
+          DEST="$RUNNER_TOOL_CACHE/xcodegen/2.49.1"
+          mkdir -p "$DEST"
+          cp -R /tmp/xgdist/xcodegen/. "$DEST/"
+          chmod +x "$DEST/bin/xcodegen"
+          echo "$DEST/bin" >> "$GITHUB_PATH"
+          "$DEST/bin/xcodegen" --version
 
       - name: Generate Xcode project
         run: xcodegen generate
